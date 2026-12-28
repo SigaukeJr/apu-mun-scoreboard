@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APU MUN — Voices of Diplomacy | Live Scoreboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy-deep: #07111d;
+      --navy-mid: #0d1d30;
+      --navy-card: rgba(13, 29, 48, 0.88);
+      --gold: #d4af37;
+      --gold-light: #f0d77b;
+      --gold-dim: rgba(212, 175, 55, 0.35);
+      --parchment: #f4ebd0;
+      --parchment-muted: #c8be9e;
+      --silver: #cbd5e1;
+      --bronze: #cd7f32;
+      --danger: #e05d5d;
+      --success: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: radial-gradient(circle at 50% 25%, #132840 0%, var(--navy-deep) 75%);
+      color: var(--parchment);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Subtle nautical map grid overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(212, 175, 55, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212, 175, 55, 0.04) 1px, transparent 1px);
+      background-size: 64px 64px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==============================
+       WELCOME / PRE-EVENT SCREEN
+    ============================== */
+    #welcome-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      background: radial-gradient(circle at 50% 45%, rgba(19, 40, 64, 0.94) 0%, rgba(7, 17, 29, 0.99) 80%);
+      transition: opacity 0.45s ease;
+    }
+
+    .compass-wrap {
+      position: relative;
+      width: 170px;
+      height: 170px;
+      margin-bottom: 1.75rem;
+      pointer-events: none;
+    }
+
+    .compass-svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 0 18px rgba(212, 175, 55, 0.35));
+      animation: slowSpin 60s linear infinite;
+    }
+
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .welcome-kicker {
+      font-family: 'Cinzel', serif;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      font-size: 0.9rem;
+      color: var(--gold-light);
+      margin-bottom: 0.75rem;
+    }
+
+    .welcome-title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(2.4rem, 5.5vw, 4.4rem);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--parchment);
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+      margin-bottom: 0.6rem;
+    }
+
+    .welcome-subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+      color: var(--parchment-muted);
+      margin-bottom: 2.25rem;
+    }
+
+    .welcome-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      position: relative;
+      z-index: 50;
+      pointer-events: auto;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #e5c65b 0%, #c49b27 100%);
+      color: #07111d;
+      border: 1px solid #f0d77b;
+      padding: 0.9rem 2rem;
+      border-radius: 999px;
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(212, 175, 55, 0.28);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      position: relative;
+      z-index: 50;
+      pointer-events: auto;
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(212, 175, 55, 0.42);
+    }
+
+    .btn-outline {
+      background: rgba(13, 29, 48, 0.7);
+      color: var(--gold-light);
+      border: 1px solid var(--gold-dim);
+      padding: 0.75rem 1.4rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      position: relative;
+      z-index: 50;
+      pointer-events: auto;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--gold);
+      background: rgba(212, 175, 55, 0.12);
+    }
+
+    .hotkey-hint {
+      margin-top: 1.5rem;
+      font-size: 0.8rem;
+      color: rgba(200, 190, 158, 0.7);
+      letter-spacing: 0.06em;
+    }
+
+    /* ==============================
+       LIVE SCOREBOARD VIEW
+    ============================== */
+    #scoreboard-screen {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 1.75rem 2rem 3rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .board-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      border-bottom: 1px solid var(--gold-dim);
+      padding-bottom: 1.25rem;
+      margin-bottom: 1.75rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand-compass {
+      width: 50px;
+      height: 50px;
+      flex-shrink: 0;
+    }
+
+    .brand-kicker {
+      font-family: 'Cinzel', serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.22em;
+      color: var(--gold-light);
+      text-transform: uppercase;
+    }
+
+    .brand-title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.4rem, 2.5vw, 2rem);
+      font-weight: 800;
+      color: var(--parchment);
+      letter-spacing: 0.06em;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.78rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(13, 29, 48, 0.9);
+      border: 1px solid var(--gold-dim);
+      color: var(--parchment-muted);
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+
+    .sync-dot.live {
+      background: var(--success);
+      box-shadow: 0 0 8px rgba(74, 222, 128, 0.75);
+    }
+
+    /* Table Layout */
+    .board-table-wrap {
+      background: var(--navy-card);
+      border: 1px solid var(--gold-dim);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    thead {
+      background: linear-gradient(90deg, rgba(212, 175, 55, 0.16), rgba(13, 29, 48, 0.95));
+      border-bottom: 1px solid var(--gold-dim);
+    }
+
+    th {
+      font-family: 'Cinzel', serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      padding: 1rem 1.25rem;
+    }
+
+    th.num, td.num {
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid rgba(212, 175, 55, 0.12);
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: rgba(212, 175, 55, 0.06);
+    }
+
+    tbody tr.rank-1 { background: linear-gradient(90deg, rgba(212, 175, 55, 0.18), transparent 65%); }
+    tbody tr.rank-2 { background: linear-gradient(90deg, rgba(203, 213, 225, 0.12), transparent 65%); }
+    tbody tr.rank-3 { background: linear-gradient(90deg, rgba(205, 127, 50, 0.14), transparent 65%); }
+
+    td {
+      padding: 1rem 1.25rem;
+      font-size: 1rem;
+    }
+
+    .rank-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-family: 'Cinzel', serif;
+      font-weight: 800;
+      font-size: 0.95rem;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--parchment);
+      background: rgba(7, 17, 29, 0.75);
+    }
+
+    .rank-1 .rank-pill {
+      background: linear-gradient(135deg, #f0d77b, #b88c1e);
+      color: #07111d;
+      border-color: #fff3b8;
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.5);
+    }
+
+    .rank-2 .rank-pill {
+      background: linear-gradient(135deg, #e2e8f0, #94a3b8);
+      color: #07111d;
+      border-color: #f8fafc;
+    }
+
+    .rank-3 .rank-pill {
+      background: linear-gradient(135deg, #e5a365, #9a5b20);
+      color: #07111d;
+      border-color: #ffd3a8;
+    }
+
+    .country-name {
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 1.08rem;
+      color: var(--parchment);
+      letter-spacing: 0.03em;
+    }
+
+    .total-score {
+      font-family: 'Cinzel', serif;
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: var(--gold-light);
+    }
+
+    .empty-state {
+      padding: 3rem;
+      text-align: center;
+      color: var(--parchment-muted);
+      font-style: italic;
+    }
+
+    .board-footer {
+      margin-top: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: rgba(200, 190, 158, 0.7);
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    /* ==============================
+       JUDGES CONTROL PANEL (DRAWER)
+    ============================== */
+    #judge-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 8, 15, 0.65);
+      backdrop-filter: blur(3px);
+      z-index: 90;
+    }
+
+    #judge-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 100%;
+      width: min(460px, 100vw);
+      background: #0a1726;
+      border-left: 1px solid var(--gold-dim);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      box-shadow: -14px 0 40px rgba(0, 0, 0, 0.65);
+    }
+
+    .drawer-header {
+      padding: 1.15rem 1.4rem;
+      border-bottom: 1px solid var(--gold-dim);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      letter-spacing: 0.08em;
+    }
+
+    .drawer-body {
+      padding: 1.25rem 1.4rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .panel-card {
+      background: rgba(13, 29, 48, 0.75);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+
+    .panel-card h3 {
+      font-family: 'Cinzel', serif;
+      font-size: 0.82rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      margin-bottom: 0.75rem;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--parchment-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    input[type="text"], input[type="url"], select {
+      width: 100%;
+      background: #07111d;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 6px;
+      color: var(--parchment);
+      padding: 0.55rem 0.75rem;
+      font-size: 0.9rem;
+      margin-bottom: 0.65rem;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .score-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .score-row-label {
+      font-size: 0.85rem;
+      color: var(--parchment);
+      min-width: 105px;
+    }
+
+    .quick-btns {
+      display: flex;
+      gap: 0.3rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-mini {
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      color: var(--parchment);
+      border-radius: 5px;
+      padding: 0.32rem 0.55rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-mini:hover {
+      background: rgba(212, 175, 55, 0.3);
+    }
+
+    .btn-mini.neg {
+      background: rgba(224, 93, 93, 0.16);
+      border-color: rgba(224, 93, 93, 0.45);
+      color: #fca5a5;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.4rem;
+    }
+
+    .copy-box {
+      font-size: 0.75rem;
+      color: var(--parchment-muted);
+      background: #07111d;
+      padding: 0.5rem 0.65rem;
+      border-radius: 6px;
+      border: 1px dashed var(--gold-dim);
+      word-break: break-all;
+      margin-bottom: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =============================
+       PRE-EVENT WELCOME SCREEN
+  ============================== -->
+  <section id="welcome-screen">
+    <div class="compass-wrap">
+      <svg class="compass-svg" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="100" cy="100" r="90" stroke="#d4af37" stroke-width="2" stroke-opacity="0.7"/>
+        <circle cx="100" cy="100" r="78" stroke="#d4af37" stroke-width="1" stroke-dasharray="4 6" stroke-opacity="0.5"/>
+        <circle cx="100" cy="100" r="14" stroke="#f0d77b" stroke-width="2"/>
+        <polygon points="100,12 112,88 100,76 88,88" fill="#f0d77b"/>
+        <polygon points="100,188 112,112 100,124 88,112" fill="#d4af37" fill-opacity="0.55"/>
+        <polygon points="188,100 112,88 124,100 112,112" fill="#d4af37" fill-opacity="0.75"/>
+        <polygon points="12,100 88,88 76,100 88,112" fill="#d4af37" fill-opacity="0.75"/>
+        <polygon points="162,38 109,91 118,82" fill="#f0d77b" fill-opacity="0.5"/>
+        <polygon points="38,162 91,109 82,118" fill="#f0d77b" fill-opacity="0.5"/>
+        <polygon points="38,38 91,91 82,82" fill="#f0d77b" fill-opacity="0.5"/>
+        <polygon points="162,162 109,109 118,118" fill="#f0d77b" fill-opacity="0.5"/>
+        <text x="100" y="9" text-anchor="middle" fill="#f0d77b" font-family="Cinzel, serif" font-size="10" font-weight="700">N</text>
+      </svg>
+    </div>
+
+    <div class="welcome-kicker" id="welcome-kicker">APU MUN</div>
+    <h1 class="welcome-title" id="welcome-title">Voices of Diplomacy</h1>
+    <p class="welcome-subtitle" id="welcome-subtitle">Event Starting Soon — Welcome Delegates</p>
+
+    <div class="welcome-actions">
+      <button type="button" class="btn-gold" id="enter-scoreboard-btn">Enter Live Scoreboard</button>
+      <button type="button" class="btn-outline hidden" id="welcome-judge-btn">Open Judges Panel</button>
+    </div>
+
+    <p class="hotkey-hint">Press <strong>Space</strong> or <strong>S</strong> to toggle between Welcome &amp; Live Scoreboard</p>
+  </section>
+
+  <!-- =============================
+       LIVE SCOREBOARD VIEW
+  ============================== -->
+  <main id="scoreboard-screen" class="hidden">
+    <header class="board-header">
+      <div class="brand-group">
+        <svg class="brand-compass" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="50" r="45" stroke="#d4af37" stroke-width="2"/>
+          <polygon points="50,8 57,43 50,37 43,43" fill="#f0d77b"/>
+          <polygon points="50,92 57,57 50,63 43,57" fill="#d4af37" fill-opacity="0.6"/>
+          <polygon points="92,50 57,43 63,50 57,57" fill="#d4af37" fill-opacity="0.75"/>
+          <polygon points="8,50 43,43 37,50 43,57" fill="#d4af37" fill-opacity="0.75"/>
+          <circle cx="50" cy="50" r="6" fill="#07111d" stroke="#f0d77b" stroke-width="2"/>
+        </svg>
+        <div>
+          <div class="brand-kicker">APU MUN · Live Standings</div>
+          <h2 class="brand-title">Voices of Diplomacy</h2>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="sync-badge" id="sync-badge">
+          <span class="sync-dot" id="sync-dot"></span>
+          <span id="sync-text">Local Mode</span>
+        </div>
+        <button type="button" class="btn-outline" id="toggle-limit-btn">Showing Top 10</button>
+        <button type="button" class="btn-outline" id="back-welcome-btn">Welcome Screen</button>
+        <button type="button" class="btn-gold hidden" id="open-judges-btn" style="padding:0.65rem 1.25rem;font-size:0.8rem;">Judges Panel</button>
+      </div>
+    </header>
+
+    <div class="board-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="num" style="width:80px;">Rank</th>
+            <th>Country / Delegation</th>
+            <th class="num">Speeches</th>
+            <th class="num">POIs</th>
+            <th class="num">Raise Your Flag</th>
+            <th class="num">Pen. / Bonus</th>
+            <th class="num" style="width:120px;">Total</th>
+          </tr>
+        </thead>
+        <tbody id="scoreboard-body">
+          <tr><td colspan="7" class="empty-state">Loading delegations…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="board-footer">
+      <span>Tie-breaker: Highest <strong>Raise Your Flag</strong> score</span>
+      <span id="last-updated">Last updated: —</span>
+    </footer>
+  </main>
+
+  <!-- =============================
+       JUDGES CONTROL PANEL (JUDGE MODE ONLY)
+  ============================== -->
+  <div id="judge-backdrop" class="hidden"></div>
+  <aside id="judge-drawer" class="hidden" aria-label="Judges Control Panel">
+    <div class="drawer-header">
+      <div class="drawer-title">⚖️ Judges Control Panel</div>
+      <button type="button" class="btn-outline" id="close-judges-btn" style="padding:0.35rem 0.75rem;">Close</button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- 1. Quick Scoring -->
+      <div class="panel-card">
+        <h3>Update Delegation Score</h3>
+        <label class="field-label" for="judge-country-select">Select Country / Delegation</label>
+        <select id="judge-country-select"></select>
+
+        <div class="score-row">
+          <span class="score-row-label">Speeches</span>
+          <div class="quick-btns">
+            <button type="button" class="btn-mini" data-cat="speeches" data-delta="1">+1</button>
+            <button type="button" class="btn-mini" data-cat="speeches" data-delta="2">+2</button>
+            <button type="button" class="btn-mini" data-cat="speeches" data-delta="5">+5</button>
+            <button type="button" class="btn-mini neg" data-cat="speeches" data-delta="-1">-1</button>
+          </div>
+        </div>
+
+        <div class="score-row">
+          <span class="score-row-label">POIs</span>
+          <div class="quick-btns">
+            <button type="button" class="btn-mini" data-cat="pois" data-delta="1">+1</button>
+            <button type="button" class="btn-mini" data-cat="pois" data-delta="2">+2</button>
+            <button type="button" class="btn-mini" data-cat="pois" data-delta="5">+5</button>
+            <button type="button" class="btn-mini neg" data-cat="pois" data-delta="-1">-1</button>
+          </div>
+        </div>
+
+        <div class="score-row">
+          <span class="score-row-label">Raise Your Flag</span>
+          <div class="quick-btns">
+            <button type="button" class="btn-mini" data-cat="ryf" data-delta="1">+1</button>
+            <button type="button" class="btn-mini" data-cat="ryf" data-delta="2">+2</button>
+            <button type="button" class="btn-mini" data-cat="ryf" data-delta="5">+5</button>
+            <button type="button" class="btn-mini neg" data-cat="ryf" data-delta="-1">-1</button>
+          </div>
+        </div>
+
+        <div class="score-row">
+          <span class="score-row-label">Pen. / Bonus</span>
+          <div class="quick-btns">
+            <button type="button" class="btn-mini" data-cat="bonus" data-delta="1">+1</button>
+            <button type="button" class="btn-mini" data-cat="bonus" data-delta="5">+5</button>
+            <button type="button" class="btn-mini neg" data-cat="bonus" data-delta="-1">-1</button>
+            <button type="button" class="btn-mini neg" data-cat="bonus" data-delta="-5">-5</button>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn-mini neg" id="zero-country-btn">Zero Selected</button>
+          <button type="button" class="btn-mini neg" id="delete-country-btn">Delete Country</button>
+        </div>
+      </div>
+
+      <!-- 2. Add New Country -->
+      <div class="panel-card">
+        <h3>Add New Delegation</h3>
+        <input type="text" id="new-country-input" placeholder="e.g., Japan" />
+        <button type="button" class="btn-outline" id="add-country-btn" style="width:100%;">+ Add Country</button>
+      </div>
+
+      <!-- 3. Display Laptop URL -->
+      <div class="panel-card">
+        <h3>2-Laptop Display Link</h3>
+        <p style="font-size:0.78rem;color:var(--parchment-muted);margin-bottom:0.5rem;">
+          Open this link on the <strong>Projector Laptop</strong> (Judges Panel is hidden):
+        </p>
+        <div class="copy-box" id="display-url-box"></div>
+        <button type="button" class="btn-outline" id="copy-display-url-btn" style="width:100%;">Copy Display URL</button>
+      </div>
+
+      <!-- 4. Google Sheet CSV Sync -->
+      <div class="panel-card">
+        <h3>Google Sheet Live CSV Sync (Optional)</h3>
+        <label class="field-label" for="csv-url-input">Published CSV URL (polls every 5 seconds)</label>
+        <input type="url" id="csv-url-input" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" />
+        <p style="font-size:0.74rem;color:var(--parchment-muted);margin-bottom:0.6rem;">
+          Columns: <code>Country, Speeches, POIs, Raise Your Flag, Bonus</code>
+        </p>
+        <div class="btn-row">
+          <button type="button" class="btn-mini" id="save-csv-btn">Connect &amp; Sync</button>
+          <button type="button" class="btn-mini neg" id="disconnect-csv-btn">Use Local Mode</button>
+        </div>
+      </div>
+
+      <!-- 5. Welcome Screen Text -->
+      <div class="panel-card">
+        <h3>Welcome Screen Text</h3>
+        <label class="field-label" for="edit-subtitle-input">Pre-Event Status Line</label>
+        <input type="text" id="edit-subtitle-input" value="Event Starting Soon — Welcome Delegates" />
+        <button type="button" class="btn-mini" id="save-welcome-btn">Update Welcome Text</button>
+      </div>
+
+      <!-- 6. Reset -->
+      <div class="panel-card">
+        <h3>Demo Data</h3>
+        <button type="button" class="btn-mini neg" id="reset-demo-btn" style="width:100%;">Reset to Default 10 Countries</button>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY_DATA = 'apu_mun_scoreboard_data_v1';
+      const STORAGE_KEY_CSV = 'apu_mun_scoreboard_csv_v1';
+      const STORAGE_KEY_SUBTITLE = 'apu_mun_scoreboard_subtitle_v1';
+
+      const DEFAULT_DATA = [
+        { country: 'Switzerland', speeches: 18, pois: 14, ryf: 9, bonus: 2 },
+        { country: 'Japan', speeches: 16, pois: 12, ryf: 11, bonus: 0 },
+        { country: 'Brazil', speeches: 15, pois: 13, ryf: 8, bonus: 1 },
+        { country: 'Singapore', speeches: 14, pois: 15, ryf: 7, bonus: 0 },
+        { country: 'France', speeches: 13, pois: 11, ryf: 10, bonus: 0 },
+        { country: 'Kenya', speeches: 12, pois: 10, ryf: 9, bonus: 1 },
+        { country: 'Germany', speeches: 12, pois: 9, ryf: 6, bonus: 0 },
+        { country: 'Malaysia', speeches: 11, pois: 10, ryf: 5, bonus: 0 },
+        { country: 'Canada', speeches: 9, pois: 8, ryf: 6, bonus: 0 },
+        { country: 'Egypt', speeches: 8, pois: 7, ryf: 5, bonus: 0 }
+      ];
+
+      document.addEventListener('DOMContentLoaded', () => {
+        const params = new URLSearchParams(window.location.search);
+        const isJudgeMode = params.get('mode') === 'judge';
+        const urlCsv = params.get('csv') || '';
+
+        let showAll = false;
+        let currentView = 'welcome'; // 'welcome' | 'scoreboard'
+        let csvUrl = urlCsv || localStorage.getItem(STORAGE_KEY_CSV) || '';
+        let syncTimer = null;
+        let rows = loadRows();
+
+        // Elements (all guarded with if (el))
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const scoreboardScreen = document.getElementById('scoreboard-screen');
+        const enterScoreboardBtn = document.getElementById('enter-scoreboard-btn');
+        const backWelcomeBtn = document.getElementById('back-welcome-btn');
+        const toggleLimitBtn = document.getElementById('toggle-limit-btn');
+        const scoreboardBody = document.getElementById('scoreboard-body');
+        const lastUpdatedEl = document.getElementById('last-updated');
+        const syncDot = document.getElementById('sync-dot');
+        const syncText = document.getElementById('sync-text');
+        const welcomeSubtitleEl = document.getElementById('welcome-subtitle');
+
+        // Judge-only elements
+        const openJudgesBtn = document.getElementById('open-judges-btn');
+        const welcomeJudgeBtn = document.getElementById('welcome-judge-btn');
+        const closeJudgesBtn = document.getElementById('close-judges-btn');
+        const judgeBackdrop = document.getElementById('judge-backdrop');
+        const judgeDrawer = document.getElementById('judge-drawer');
+        const countrySelect = document.getElementById('judge-country-select');
+        const newCountryInput = document.getElementById('new-country-input');
+        const addCountryBtn = document.getElementById('add-country-btn');
+        const zeroCountryBtn = document.getElementById('zero-country-btn');
+        const deleteCountryBtn = document.getElementById('delete-country-btn');
+        const displayUrlBox = document.getElementById('display-url-box');
+        const copyDisplayUrlBtn = document.getElementById('copy-display-url-btn');
+        const csvUrlInput = document.getElementById('csv-url-input');
+        const saveCsvBtn = document.getElementById('save-csv-btn');
+        const disconnectCsvBtn = document.getElementById('disconnect-csv-btn');
+        const editSubtitleInput = document.getElementById('edit-subtitle-input');
+        const saveWelcomeBtn = document.getElementById('save-welcome-btn');
+        const resetDemoBtn = document.getElementById('reset-demo-btn');
+
+        // Setup 2-laptop mode visibility
+        if (isJudgeMode) {
+          if (openJudgesBtn) openJudgesBtn.classList.remove('hidden');
+          if (welcomeJudgeBtn) welcomeJudgeBtn.classList.remove('hidden');
+        } else {
+          // Display mode: keep Judge Panel strictly hidden/inaccessible
+          if (openJudgesBtn) openJudgesBtn.remove();
+          if (welcomeJudgeBtn) welcomeJudgeBtn.remove();
+          if (judgeDrawer) judgeDrawer.remove();
+          if (judgeBackdrop) judgeBackdrop.remove();
+        }
+
+        // Load saved welcome subtitle
+        const savedSubtitle = localStorage.getItem(STORAGE_KEY_SUBTITLE);
+        if (savedSubtitle && welcomeSubtitleEl) {
+          welcomeSubtitleEl.textContent = savedSubtitle;
+          if (editSubtitleInput) editSubtitleInput.value = savedSubtitle;
+        }
+
+        function loadRows() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY_DATA);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+            }
+          } catch (_) {}
+          return DEFAULT_DATA.map(d => ({ ...d }));
+        }
+
+        function saveRows() {
+          localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(rows));
+          renderBoard();
+          populateSelect();
+        }
+
+        function getTotal(r) {
+          return (Number(r.speeches) || 0) + (Number(r.pois) || 0) + (Number(r.ryf) || 0) + (Number(r.bonus) || 0);
+        }
+
+        function escapeHtml(str) {
+          return String(str).replace(/[&<>"']/g, s => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+          }[s]));
+        }
+
+        function renderBoard() {
+          if (!scoreboardBody) return;
+
+          const sorted = [...rows].sort((a, b) => {
+            const diff = getTotal(b) - getTotal(a);
+            if (diff !== 0) return diff;
+            return (Number(b.ryf) || 0) - (Number(a.ryf) || 0); // Tie-breaker: Raise Your Flag
+          });
+
+          const visible = showAll ? sorted : sorted.slice(0, 10);
+
+          if (visible.length === 0) {
+            scoreboardBody.innerHTML = '<tr><td colspan="7" class="empty-state">No delegations added yet.</td></tr>';
+          } else {
+            scoreboardBody.innerHTML = visible.map((r, i) => {
+              const rank = i + 1;
+              const rankClass = rank <= 3 ? `rank-${rank}` : '';
+              const total = getTotal(r);
+              return `
+                <tr class="${rankClass}">
+                  <td class="num"><span class="rank-pill">${rank}</span></td>
+                  <td class="country-name">${escapeHtml(r.country)}</td>
+                  <td class="num">${Number(r.speeches) || 0}</td>
+                  <td class="num">${Number(r.pois) || 0}</td>
+                  <td class="num">${Number(r.ryf) || 0}</td>
+                  <td class="num">${Number(r.bonus) || 0}</td>
+                  <td class="num total-score">${total}</td>
+                </tr>
+              `;
+            }).join('');
+          }
+
+          if (toggleLimitBtn) {
+            toggleLimitBtn.textContent = showAll ? `Showing All (${sorted.length})` : 'Showing Top 10';
+          }
+          if (lastUpdatedEl) {
+            lastUpdatedEl.textContent = `Last updated: ${new Date().toLocaleTimeString()}`;
+          }
+        }
+
+        function populateSelect() {
+          if (!countrySelect) return;
+          const prev = countrySelect.value;
+          countrySelect.innerHTML = rows.map(r =>
+            `<option value="${escapeHtml(r.country)}">${escapeHtml(r.country)}</option>`
+          ).join('');
+          if (prev && rows.some(r => r.country === prev)) {
+            countrySelect.value = prev;
+          }
+        }
+
+        function showView(view) {
+          currentView = view;
+          if (view === 'scoreboard') {
+            if (welcomeScreen) welcomeScreen.classList.add('hidden');
+            if (scoreboardScreen) scoreboardScreen.classList.remove('hidden');
+            renderBoard();
+          } else {
+            if (scoreboardScreen) scoreboardScreen.classList.add('hidden');
+            if (welcomeScreen) welcomeScreen.classList.remove('hidden');
+          }
+        }
+
+        function openJudgePanel() {
+          if (!isJudgeMode) return;
+          if (judgeBackdrop) judgeBackdrop.classList.remove('hidden');
+          if (judgeDrawer) judgeDrawer.classList.remove('hidden');
+          populateSelect();
+          updateDisplayUrlBox();
+        }
+
+        function closeJudgePanel() {
+          if (judgeBackdrop) judgeBackdrop.classList.add('hidden');
+          if (judgeDrawer) judgeDrawer.classList.add('hidden');
+        }
+
+        function updateDisplayUrlBox() {
+          if (!displayUrlBox) return;
+          const base = window.location.origin + window.location.pathname;
+          let url = `${base}?mode=display`;
+          if (csvUrl) url += `&csv=${encodeURIComponent(csvUrl)}`;
+          displayUrlBox.textContent = url;
+        }
+
+        function setSyncBadge(isLive, text) {
+          if (syncDot) syncDot.classList.toggle('live', isLive);
+          if (syncText) syncText.textContent = text;
+        }
+
+        // Parse simple CSV
+        function parseCsv(text) {
+          const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+          if (lines.length < 2) return null;
+          const parsed = [];
+          for (let i = 1; i < lines.length; i++) {
+            const cols = lines[i].split(',').map(c => c.replace(/^"|"$/g, '').trim());
+            if (!cols[0]) continue;
+            parsed.push({
+              country: cols[0],
+              speeches: Number(cols[1]) || 0,
+              pois: Number(cols[2]) || 0,
+              ryf: Number(cols[3]) || 0,
+              bonus: Number(cols[4]) || 0
+            });
+          }
+          return parsed.length > 0 ? parsed : null;
+        }
+
+        async function fetchCsv() {
+          if (!csvUrl) return;
+          try {
+            const res = await fetch(csvUrl, { cache: 'no-store' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const text = await res.text();
+            const parsed = parseCsv(text);
+            if (parsed) {
+              rows = parsed;
+              localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(rows));
+              renderBoard();
+              populateSelect();
+              setSyncBadge(true, 'Live Sheet Sync');
+            }
+          } catch (err) {
+            setSyncBadge(false, 'Sheet Sync Error');
+          }
+        }
+
+        function startCsvPolling() {
+          if (syncTimer) clearInterval(syncTimer);
+          if (!csvUrl) {
+            setSyncBadge(false, isJudgeMode ? 'Judge Mode (Local)' : 'Display Mode (Local)');
+            return;
+          }
+          fetchCsv();
+          syncTimer = setInterval(fetchCsv, 5000);
+        }
+
+        // Event Listeners (Guarded)
+        if (enterScoreboardBtn) enterScoreboardBtn.addEventListener('click', () => showView('scoreboard'));
+        if (backWelcomeBtn) backWelcomeBtn.addEventListener('click', () => showView('welcome'));
+        if (toggleLimitBtn) toggleLimitBtn.addEventListener('click', () => {
+          showAll = !showAll;
+          renderBoard();
+        });
+
+        // Keyboard Shortcuts
+        document.addEventListener('keydown', (e) => {
+          const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+          if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+          if (e.code === 'Space' || e.key.toLowerCase() === 's') {
+            e.preventDefault();
+            showView(currentView === 'welcome' ? 'scoreboard' : 'welcome');
+          } else if (e.key.toLowerCase() === 'j' && isJudgeMode) {
+            e.preventDefault();
+            if (judgeDrawer && judgeDrawer.classList.contains('hidden')) openJudgePanel();
+            else closeJudgePanel();
+          } else if (e.key === 'Escape' && isJudgeMode) {
+            closeJudgePanel();
+          }
+        });
+
+        // Dual-monitor real-time sync via localStorage event
+        window.addEventListener('storage', (e) => {
+          if (e.key === STORAGE_KEY_DATA) {
+            rows = loadRows();
+            renderBoard();
+            populateSelect();
+          } else if (e.key === STORAGE_KEY_SUBTITLE && welcomeSubtitleEl) {
+            welcomeSubtitleEl.textContent = e.newValue || 'Event Starting Soon — Welcome Delegates';
+          }
+        });
+
+        // Judge-only Listeners
+        if (isJudgeMode) {
+          if (openJudgesBtn) openJudgesBtn.addEventListener('click', openJudgePanel);
+          if (welcomeJudgeBtn) welcomeJudgeBtn.addEventListener('click', openJudgePanel);
+          if (closeJudgesBtn) closeJudgesBtn.addEventListener('click', closeJudgePanel);
+          if (judgeBackdrop) judgeBackdrop.addEventListener('click', closeJudgePanel);
+
+          document.querySelectorAll('[data-cat][data-delta]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const name = countrySelect ? countrySelect.value : '';
+              const target = rows.find(r => r.country === name);
+              if (!target) return;
+              const cat = btn.getAttribute('data-cat');
+              const delta = Number(btn.getAttribute('data-delta')) || 0;
+              target[cat] = (Number(target[cat]) || 0) + delta;
+              if (cat !== 'bonus' && target[cat] < 0) target[cat] = 0;
+              saveRows();
+            });
+          });
+
+          if (addCountryBtn && newCountryInput) {
+            addCountryBtn.addEventListener('click', () => {
+              const name = newCountryInput.value.trim();
+              if (!name) return;
+              if (!rows.some(r => r.country.toLowerCase() === name.toLowerCase())) {
+                rows.push({ country: name, speeches: 0, pois: 0, ryf: 0, bonus: 0 });
+                saveRows();
+                if (countrySelect) countrySelect.value = name;
+              }
+              newCountryInput.value = '';
+            });
+          }
+
+          if (zeroCountryBtn) {
+            zeroCountryBtn.addEventListener('click', () => {
+              const name = countrySelect ? countrySelect.value : '';
+              const target = rows.find(r => r.country === name);
+              if (!target) return;
+              target.speeches = 0; target.pois = 0; target.ryf = 0; target.bonus = 0;
+              saveRows();
+            });
+          }
+
+          if (deleteCountryBtn) {
+            deleteCountryBtn.addEventListener('click', () => {
+              const name = countrySelect ? countrySelect.value : '';
+              rows = rows.filter(r => r.country !== name);
+              saveRows();
+            });
+          }
+
+          if (copyDisplayUrlBtn && displayUrlBox) {
+            copyDisplayUrlBtn.addEventListener('click', async () => {
+              try {
+                await navigator.clipboard.writeText(displayUrlBox.textContent);
+                copyDisplayUrlBtn.textContent = 'Copied!';
+                setTimeout(() => { copyDisplayUrlBtn.textContent = 'Copy Display URL'; }, 1800);
+              } catch (_) {}
+            });
+          }
+
+          if (csvUrlInput) csvUrlInput.value = csvUrl;
+
+          if (saveCsvBtn && csvUrlInput) {
+            saveCsvBtn.addEventListener('click', () => {
+              csvUrl = csvUrlInput.value.trim();
+              localStorage.setItem(STORAGE_KEY_CSV, csvUrl);
+              updateDisplayUrlBox();
+              startCsvPolling();
+            });
+          }
+
+          if (disconnectCsvBtn) {
+            disconnectCsvBtn.addEventListener('click', () => {
+              csvUrl = '';
+              localStorage.removeItem(STORAGE_KEY_CSV);
+              if (csvUrlInput) csvUrlInput.value = '';
+              updateDisplayUrlBox();
+              startCsvPolling();
+            });
+          }
+
+          if (saveWelcomeBtn && editSubtitleInput) {
+            saveWelcomeBtn.addEventListener('click', () => {
+              const text = editSubtitleInput.value.trim() || 'Event Starting Soon — Welcome Delegates';
+              localStorage.setItem(STORAGE_KEY_SUBTITLE, text);
+              if (welcomeSubtitleEl) welcomeSubtitleEl.textContent = text;
+            });
+          }
+
+          if (resetDemoBtn) {
+            resetDemoBtn.addEventListener('click', () => {
+              rows = DEFAULT_DATA.map(d => ({ ...d }));
+              saveRows();
+            });
+          }
+        }
+
+        // Initial render & sync startup
+        renderBoard();
+        populateSelect();
+        updateDisplayUrlBox();
+        startCsvPolling();
+      });
+    })();
+  </script>
+</body>
+</html>
