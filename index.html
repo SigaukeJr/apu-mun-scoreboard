@@ -610,19 +610,18 @@
             <th>Country / Delegation</th>
             <th class="num">Speeches</th>
             <th class="num">POIs</th>
-            <th class="num">Raise Your Flag</th>
             <th class="num">Pen. / Bonus</th>
             <th class="num" style="width:120px;">Total</th>
           </tr>
         </thead>
         <tbody id="scoreboard-body">
-          <tr><td colspan="7" class="empty-state">Loading delegations…</td></tr>
+          <tr><td colspan="6" class="empty-state">Loading delegations…</td></tr>
         </tbody>
       </table>
-    </div>
+    </div> 
 
     <footer class="board-footer">
-      <span>Tie-breaker: Highest <strong>Raise Your Flag</strong> score</span>
+      <span>Tie-breaker: Highest <strong>Speeches</strong> score</span>
       <span id="last-updated">Last updated: —</span>
     </footer>
   </main>
@@ -662,17 +661,7 @@
             <button type="button" class="btn-mini" data-cat="pois" data-delta="5">+5</button>
             <button type="button" class="btn-mini neg" data-cat="pois" data-delta="-1">-1</button>
           </div>
-        </div>
-
-        <div class="score-row">
-          <span class="score-row-label">Raise Your Flag</span>
-          <div class="quick-btns">
-            <button type="button" class="btn-mini" data-cat="ryf" data-delta="1">+1</button>
-            <button type="button" class="btn-mini" data-cat="ryf" data-delta="2">+2</button>
-            <button type="button" class="btn-mini" data-cat="ryf" data-delta="5">+5</button>
-            <button type="button" class="btn-mini neg" data-cat="ryf" data-delta="-1">-1</button>
-          </div>
-        </div>
+        </div> 
 
         <div class="score-row">
           <span class="score-row-label">Pen. / Bonus</span>
@@ -713,7 +702,7 @@
         <label class="field-label" for="csv-url-input">Published CSV URL (polls every 5 seconds)</label>
         <input type="url" id="csv-url-input" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv" />
         <p style="font-size:0.74rem;color:var(--parchment-muted);margin-bottom:0.6rem;">
-          Columns: <code>Country, Speeches, POIs, Raise Your Flag, Bonus</code>
+          Columns: <code>Country, Speeches, POIs, Bonus</code>
         </p>
         <div class="btn-row">
           <button type="button" class="btn-mini" id="save-csv-btn">Connect &amp; Sync</button>
@@ -838,7 +827,7 @@
         }
 
         function getTotal(r) {
-          return (Number(r.speeches) || 0) + (Number(r.pois) || 0) + (Number(r.ryf) || 0) + (Number(r.bonus) || 0);
+          return (Number(r.speeches) || 0) + (Number(r.pois) || 0) + (Number(r.bonus) || 0);
         }
 
         function escapeHtml(str) {
@@ -853,13 +842,13 @@
           const sorted = [...rows].sort((a, b) => {
             const diff = getTotal(b) - getTotal(a);
             if (diff !== 0) return diff;
-            return (Number(b.ryf) || 0) - (Number(a.ryf) || 0); // Tie-breaker: Raise Your Flag
+            return (Number(b.speeches) || 0) - (Number(a.speeches) || 0); // Tie-breaker: Raise Your Flag
           });
 
           const visible = showAll ? sorted : sorted.slice(0, 10);
 
           if (visible.length === 0) {
-            scoreboardBody.innerHTML = '<tr><td colspan="7" class="empty-state">No delegations added yet.</td></tr>';
+            scoreboardBody.innerHTML = '<tr><td colspan="6" class="empty-state">No delegations added yet.</td></tr>';
           } else {
             scoreboardBody.innerHTML = visible.map((r, i) => {
               const rank = i + 1;
@@ -871,7 +860,6 @@
                   <td class="country-name">${escapeHtml(r.country)}</td>
                   <td class="num">${Number(r.speeches) || 0}</td>
                   <td class="num">${Number(r.pois) || 0}</td>
-                  <td class="num">${Number(r.ryf) || 0}</td>
                   <td class="num">${Number(r.bonus) || 0}</td>
                   <td class="num total-score">${total}</td>
                 </tr>
@@ -948,8 +936,7 @@
               country: cols[0],
               speeches: Number(cols[1]) || 0,
               pois: Number(cols[2]) || 0,
-              ryf: Number(cols[3]) || 0,
-              bonus: Number(cols[4]) || 0
+              bonus: Number(cols[3]) || 0
             });
           }
           return parsed.length > 0 ? parsed : null;
